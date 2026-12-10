@@ -4,6 +4,7 @@
 [![npm: SDK](https://img.shields.io/npm/v/%40appteck%2Fagent-firewall-sdk?label=sdk)](https://www.npmjs.com/package/@appteck/agent-firewall-sdk)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-ai.appteck%2Fagent--firewall-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=ai.appteck/agent-firewall)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
+[![Appteck Agent Payment Firewall MCP server](https://glama.ai/mcp/servers/App-Teck/agent-firewall-mcp/badges/score.svg)](https://glama.ai/mcp/servers/App-Teck/agent-firewall-mcp)
 
 A pre-flight check for AI agent payments. Before an agent's wallet signs an on-chain transaction, the [Agent Firewall](https://appteck.ai) checks it against a spend policy, simulates it on chain, and screens it for prompt injection. It works with any wallet: the firewall never holds keys or funds.
 
@@ -45,6 +46,10 @@ The server gives the agent two tools:
 | `get_firewall_policy_and_ledger` | The agent's policy, remaining budget and recent decisions |
 
 Full details: [packages/mcp-server](./packages/mcp-server).
+
+### Try it on Glama
+
+The server is listed on [Glama](https://glama.ai/mcp/servers/App-Teck/agent-firewall-mcp), where you can browse its tools and quality score and test it online with the [MCP Inspector](https://glama.ai/mcp/inspector) before installing.
 
 ## Quickstart: TypeScript SDK
 
