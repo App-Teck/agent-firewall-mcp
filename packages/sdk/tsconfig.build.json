@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "exclude": [
+    "src/**/*.test.ts"
+  ],
+  "references": [
+    {
+      "path": "../shared/tsconfig.build.json"
+    }
+  ],
+  "compilerOptions": {
+    "sourceMap": false,
+    "declarationMap": false
+  }
+}

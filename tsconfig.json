@@ -1,0 +1,14 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/shared/tsconfig.build.json"
+    },
+    {
+      "path": "./packages/sdk/tsconfig.build.json"
+    },
+    {
+      "path": "./packages/mcp-server/tsconfig.build.json"
+    }
+  ]
+}

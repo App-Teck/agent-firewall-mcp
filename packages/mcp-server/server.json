@@ -1,0 +1,43 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "ai.appteck/agent-firewall",
+  "title": "Agent Firewall",
+  "description": "Pre-flight policy, EVM simulation and prompt-injection checks for AI agent payments. Any wallet.",
+  "version": "0.1.3",
+  "websiteUrl": "https://appteck.ai",
+  "repository": {
+    "url": "https://github.com/App-Teck/agent-firewall-mcp",
+    "source": "github",
+    "subfolder": "packages/mcp-server"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@appteck/agent-firewall-mcp",
+      "version": "0.1.3",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "AGENT_FIREWALL_API_KEY",
+          "description": "Your Agent Firewall API key. Get a free one at https://appteck.ai",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string",
+          "placeholder": "af_live_..."
+        },
+        {
+          "name": "AGENT_FIREWALL_API_URL",
+          "description": "Agent Firewall API origin. Change it only if you host the firewall yourself.",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string",
+          "default": "https://api.appteck.ai"
+        }
+      ]
+    }
+  ]
+}

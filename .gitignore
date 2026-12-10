@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.turbo/
+
+# npm config: `npm config set` can write registry auth tokens here
+.npmrc
+
+# Environment files (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Key material (never commit)
+*.pem
+*.key
+*.p12
+*.keystore
+*.jks
+keystore/
+keystore.json
