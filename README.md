@@ -7,7 +7,7 @@
 
 A pre-flight check for AI agent payments. Before an agent's wallet signs an on-chain transaction, the [Agent Firewall](https://appteck.ai) checks it against a spend policy, simulates it on chain, and screens it for prompt injection. It works with any wallet: the firewall never holds keys or funds.
 
-This repository holds the open-source clients for the hosted firewall at [appteck.ai](https://appteck.ai): an MCP server and a TypeScript SDK. Try the firewall in the sandbox on the site, and get a free API key there (500 evaluations a month).
+This repository contains the **Agent Firewall MCP server** and its TypeScript SDK, with full source. The MCP server is a local stdio server that you install and run yourself (`npx -y @appteck/agent-firewall-mcp`); it is not a hosted MCP endpoint. Like MCP servers for other APIs, it calls a backend to do its work: the Agent Firewall API at `api.appteck.ai`, which needs an API key. A free key (500 evaluations a month) and a sandbox are at [appteck.ai](https://appteck.ai).
 
 ## Quickstart: MCP server
 
@@ -106,7 +106,7 @@ If any of its dependencies is unavailable, the firewall rejects rather than gues
 | [packages/sdk](./packages/sdk) | `@appteck/agent-firewall-sdk` | TypeScript client |
 | [packages/shared](./packages/shared) | `@appteck/shared` | Shared types and Zod schemas |
 
-The firewall service itself is hosted and is not part of this repository.
+The MCP server's implementation is in [packages/mcp-server/src](./packages/mcp-server/src): tool definitions, input validation, budget estimation and the stdio entry point. The Agent Firewall API it calls is a separate service; `AGENT_FIREWALL_API_URL` selects which deployment it talks to.
 
 ## Development
 
