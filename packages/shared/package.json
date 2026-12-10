@@ -1,6 +1,6 @@
 {
   "name": "@appteck/shared",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Zod schemas and TypeScript types for the Agent Firewall API",
   "keywords": [
     "ai-agents",

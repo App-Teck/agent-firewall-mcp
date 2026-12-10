@@ -74,10 +74,10 @@ await firewall.upsertPolicy("shopping-agent", {
 
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
-| `AGENT_FIREWALL_API_KEY` | yes | none | Your firewall API key |
+| `AGENT_FIREWALL_API_KEY` | to call a tool | none | Your firewall API key |
 | `AGENT_FIREWALL_API_URL` | no | `https://api.appteck.ai` | Firewall API origin |
 
-The server exits with a message on stderr if the key is missing. Versions up to 0.1.1 used `FIREWALL_API_KEY` and `FIREWALL_API_URL`; those names still work.
+The server starts and lists its tools without a key, so MCP clients and directories can inspect it. Until a key is set, every tool call returns an error that says how to set one, and an evaluation comes back as not approved. Versions up to 0.1.1 used `FIREWALL_API_KEY` and `FIREWALL_API_URL`; those names still work.
 
 ## MCP Registry
 
@@ -144,6 +144,13 @@ Returns the agent's `policy`, an estimated `budget` (remaining hourly and daily 
 
 ```bash
 AGENT_FIREWALL_API_KEY=af_live_your_key npx -y @appteck/agent-firewall-mcp   # speaks MCP on stdio
+```
+
+With Docker (the image installs the published package):
+
+```bash
+docker build -t agent-firewall-mcp packages/mcp-server
+docker run -i --rm -e AGENT_FIREWALL_API_KEY=af_live_your_key agent-firewall-mcp
 ```
 
 The installed binary is named `agent-firewall-mcp`. `--help` prints usage and the environment variables; `--version` prints the version. Any other argument is rejected.

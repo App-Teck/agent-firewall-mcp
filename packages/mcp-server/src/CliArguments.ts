@@ -40,7 +40,7 @@ export class CliArguments {
       "  agent-firewall-mcp --version    Show the version",
       "",
       "Environment:",
-      "  AGENT_FIREWALL_API_KEY   Required. Get a free key at https://appteck.ai",
+      "  AGENT_FIREWALL_API_KEY   Needed to call a tool. Free at https://appteck.ai",
       "  AGENT_FIREWALL_API_URL   Optional. Defaults to https://api.appteck.ai",
       "  (FIREWALL_API_KEY and FIREWALL_API_URL, used up to 0.1.1, still work.)",
       "",

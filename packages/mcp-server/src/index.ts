@@ -11,3 +11,4 @@ export type {
 } from "./FirewallMcpServer.js";
 export { McpServerConfig, McpServerConfigError } from "./McpServerConfig.js";
 export { PackageInfo } from "./PackageInfo.js";
+export { UnconfiguredFirewallClient } from "./UnconfiguredFirewallClient.js";

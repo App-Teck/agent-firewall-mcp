@@ -58,4 +58,17 @@ describe("server.json", () => {
       npm?.environmentVariables[1]?.default,
     );
   });
+
+  it("has a Dockerfile that installs exactly this version of the package", () => {
+    const dockerfile = readFileSync(
+      fileURLToPath(new URL("../Dockerfile", import.meta.url)),
+      "utf8",
+    );
+
+    expect(dockerfile).toContain(`${manifest.name}@${manifest.version} `);
+    expect(dockerfile).toContain('ENTRYPOINT ["agent-firewall-mcp"]');
+    // Nothing is baked in: the key is supplied at run time, if at all.
+    expect(dockerfile).not.toMatch(/^ENV\s/m);
+    expect(dockerfile).toContain("USER node");
+  });
 });

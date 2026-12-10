@@ -1,6 +1,6 @@
 {
   "name": "@appteck/agent-firewall-mcp",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "mcpName": "ai.appteck/agent-firewall",
   "description": "MCP server that puts the Agent Firewall in front of an AI agent's on-chain transactions",
   "keywords": [

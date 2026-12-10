@@ -3,7 +3,7 @@
   "name": "ai.appteck/agent-firewall",
   "title": "Agent Firewall",
   "description": "Pre-flight policy, EVM simulation and prompt-injection checks for AI agent payments. Any wallet.",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "websiteUrl": "https://appteck.ai",
   "repository": {
     "url": "https://github.com/App-Teck/agent-firewall-mcp",
@@ -15,7 +15,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@appteck/agent-firewall-mcp",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
@@ -23,7 +23,7 @@
       "environmentVariables": [
         {
           "name": "AGENT_FIREWALL_API_KEY",
-          "description": "Your Agent Firewall API key. Get a free one at https://appteck.ai",
+          "description": "Your Agent Firewall API key, needed to call a tool. Get a free one at https://appteck.ai",
           "isRequired": true,
           "isSecret": true,
           "format": "string",

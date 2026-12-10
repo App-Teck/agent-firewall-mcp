@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -59,6 +59,7 @@ describe("CliArguments.helpText", () => {
       "agent-firewall-mcp --help",
       "agent-firewall-mcp --version",
       "AGENT_FIREWALL_API_KEY",
+      "Needed to call a tool",
       "AGENT_FIREWALL_API_URL",
       "https://api.appteck.ai",
       "evaluate_and_sign_transaction",
@@ -120,11 +121,143 @@ describe.skipIf(!existsSync(binary))("agent-firewall-mcp binary", () => {
     expect(result.stderr).toContain("--help");
   });
 
-  it("still requires an API key to serve", async () => {
-    const result = await exec([]);
+  /** Speaks MCP to the binary over stdio, then closes stdin so it exits. */
+  const converse = (
+    requests: readonly Record<string, unknown>[],
+    env: Record<string, string> = {},
+  ): Promise<{ code: number | null; replies: Record<string, unknown>[]; stderr: string }> =>
+    new Promise((resolve, reject) => {
+      const child = spawn(process.execPath, [binary], {
+        env: { PATH: process.env["PATH"] ?? "", ...env },
+        stdio: ["pipe", "pipe", "pipe"],
+      });
+      let stdout = "";
+      let stderr = "";
+      const expected = requests.filter((request) => "id" in request).length;
+      const timer = setTimeout(() => {
+        child.kill();
+        reject(new Error(`No answer from the binary. stderr: ${stderr}`));
+      }, 10_000);
+      child.stdout.on("data", (chunk: Buffer) => {
+        stdout += chunk.toString();
+        if (stdout.trim().split("\n").filter(Boolean).length >= expected) {
+          child.stdin.end();
+        }
+      });
+      child.stderr.on("data", (chunk: Buffer) => {
+        stderr += chunk.toString();
+      });
+      child.on("close", (code) => {
+        clearTimeout(timer);
+        resolve({
+          code,
+          replies: stdout
+            .trim()
+            .split("\n")
+            .filter(Boolean)
+            .map((line) => JSON.parse(line) as Record<string, unknown>),
+          stderr,
+        });
+      });
+      child.stdin.write(requests.map((request) => JSON.stringify(request)).join("\n") + "\n");
+    });
+
+  const HANDSHAKE = [
+    {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "initialize",
+      params: {
+        protocolVersion: "2025-03-26",
+        capabilities: {},
+        clientInfo: { name: "test", version: "1" },
+      },
+    },
+    { jsonrpc: "2.0", method: "notifications/initialized" },
+  ];
+
+  it("starts and lists its tools with no environment variables at all", async () => {
+    const { code, replies, stderr } = await converse([
+      ...HANDSHAKE,
+      { jsonrpc: "2.0", id: 2, method: "tools/list" },
+    ]);
+
+    expect(code).toBe(0);
+    expect(replies.find((reply) => reply["id"] === 1)).toMatchObject({
+      id: 1,
+      result: { serverInfo: { name: "agent-firewall", version: manifest.version } },
+    });
+    const tools = (
+      replies.find((reply) => reply["id"] === 2)?.["result"] as { tools: { name: string }[] }
+    ).tools;
+    expect(tools.map((tool) => tool.name)).toEqual([
+      "evaluate_and_sign_transaction",
+      "get_firewall_policy_and_ledger",
+    ]);
+    // The missing key is reported on stderr, never on the protocol stream.
+    expect(stderr).toContain("AGENT_FIREWALL_API_KEY is not set");
+  });
+
+  it("answers a tool call made without a key with instructions, not a crash", async () => {
+    const { code, replies } = await converse([
+      ...HANDSHAKE,
+      {
+        jsonrpc: "2.0",
+        id: 2,
+        method: "tools/call",
+        params: {
+          name: "evaluate_and_sign_transaction",
+          arguments: {
+            agentId: "a",
+            chainId: 8453,
+            walletAddress: `0x${"1".repeat(40)}`,
+            to: `0x${"2".repeat(40)}`,
+          },
+        },
+      },
+      {
+        jsonrpc: "2.0",
+        id: 3,
+        method: "tools/call",
+        params: { name: "get_firewall_policy_and_ledger", arguments: { agentId: "a" } },
+      },
+    ]);
+
+    expect(code).toBe(0);
+    const byId = (id: number): Record<string, unknown> | undefined =>
+      replies.find((reply) => reply["id"] === id);
+    for (const reply of [byId(2), byId(3)]) {
+      if (reply === undefined) {
+        throw new Error("A tool call got no reply");
+      }
+      const result = reply["result"] as { isError: boolean; content: { text: string }[] };
+      expect(result.isError).toBe(true);
+      expect(result.content[0]?.text).toContain("AGENT_FIREWALL_API_KEY is not set");
+      expect(result.content[0]?.text).toContain("https://appteck.ai");
+    }
+    const evaluation = JSON.parse(
+      (byId(2)?.["result"] as { content: { text: string }[] }).content[0]?.text ?? "{}",
+    ) as { approved: boolean; nextStep: string };
+    expect(evaluation.approved).toBe(false);
+    expect(evaluation.nextStep).toContain("Do NOT send");
+  });
+
+  it("does not warn about a missing key when one is set", async () => {
+    const { stderr } = await converse(
+      [...HANDSHAKE, { jsonrpc: "2.0", id: 2, method: "tools/list" }],
+      { AGENT_FIREWALL_API_KEY: "k" },
+    );
+
+    expect(stderr).toContain("ready");
+    expect(stderr).not.toContain("is not set");
+  });
+
+  it("still refuses to start with an invalid API URL", async () => {
+    const result = await exec([], { AGENT_FIREWALL_API_URL: "nope" });
 
     expect(result.code).toBe(1);
     expect(result.stdout).toBe("");
-    expect(result.stderr).toContain("AGENT_FIREWALL_API_KEY is required");
+    expect(result.stderr).toContain("AGENT_FIREWALL_API_URL must be a valid http(s) URL");
   });
+
 });

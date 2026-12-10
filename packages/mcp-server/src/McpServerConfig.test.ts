@@ -30,9 +30,17 @@ describe("McpServerConfig.fromEnv", () => {
     ["missing", {}],
     ["empty", { FIREWALL_API_KEY: "" }],
     ["blank", { FIREWALL_API_KEY: "   " }],
-  ])("requires FIREWALL_API_KEY (%s)", (_label, env) => {
-    expect(() => McpServerConfig.fromEnv(env)).toThrow(McpServerConfigError);
-    expect(() => McpServerConfig.fromEnv(env)).toThrow("FIREWALL_API_KEY is required");
+  ])("loads without an API key, leaving it undefined (%s)", (_label, env) => {
+    const config = McpServerConfig.fromEnv(env);
+
+    expect(config.apiKey).toBeUndefined();
+    expect(config.apiUrl).toBe("https://api.appteck.ai");
+  });
+
+  it("still rejects a bad API URL, with or without a key", () => {
+    expect(() => McpServerConfig.fromEnv({ AGENT_FIREWALL_API_URL: "nope" })).toThrow(
+      McpServerConfigError,
+    );
   });
 
   it.each(["not a url", "ftp://api.appteck.ai", "api.appteck.ai"])(
@@ -91,8 +99,8 @@ describe("McpServerConfig.fromEnv", () => {
   });
 
   it("names the current variables in its errors", () => {
-    expect(() => McpServerConfig.fromEnv({})).toThrow("AGENT_FIREWALL_API_KEY is required");
-    expect(() => McpServerConfig.fromEnv({})).toThrow("https://appteck.ai");
+    expect(McpServerConfig.MISSING_API_KEY_MESSAGE).toContain("AGENT_FIREWALL_API_KEY is not set");
+    expect(McpServerConfig.MISSING_API_KEY_MESSAGE).toContain("https://appteck.ai");
     expect(() =>
       McpServerConfig.fromEnv({ AGENT_FIREWALL_API_URL: "nope", AGENT_FIREWALL_API_KEY: "k" }),
     ).toThrow("AGENT_FIREWALL_API_URL must be a valid http(s) URL");

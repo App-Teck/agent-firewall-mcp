@@ -24,6 +24,15 @@ Claude Code:
 claude mcp add agent-firewall --env AGENT_FIREWALL_API_KEY=af_live_your_key -- npx -y @appteck/agent-firewall-mcp
 ```
 
+Docker (the [Dockerfile](./packages/mcp-server/Dockerfile) installs the published package):
+
+```bash
+docker build -t agent-firewall-mcp packages/mcp-server
+docker run -i --rm -e AGENT_FIREWALL_API_KEY=af_live_your_key agent-firewall-mcp
+```
+
+The server starts and lists its tools without a key; a key is only needed to call a tool.
+
 Cursor (`.cursor/mcp.json`) and Claude Desktop (`claude_desktop_config.json`):
 
 ```json
